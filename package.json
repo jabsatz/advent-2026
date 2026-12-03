@@ -1,0 +1,32 @@
+{
+  "name": "aoc2026",
+  "version": "1.0.0",
+  "description": "Advent of Code 2026 - solutions",
+  "type": "module",
+  "scripts": {
+    "start": "NODE_OPTIONS=--import=./tools/register-loader.mjs aocrunner day",
+    "build": "NODE_OPTIONS=--import=./tools/register-loader.mjs aocrunner build",
+    "format": "prettier -w src",
+    "update:readme": "aocrunner update:readme"
+  },
+  "keywords": [
+    "aoc"
+  ],
+  "author": "jabsatz",
+  "license": "ISC",
+  "devDependencies": {
+    "@types/node": "^16.18.126",
+    "aocrunner": "^1.10.0",
+    "esbuild": "^0.28.2",
+    "prettier": "^2.8.0",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@types/lodash": "^4.17.28",
+    "chalk": "^6.0.1",
+    "lodash": "^4.18.1"
+  },
+  "engines": {
+    "node": ">=16.13.0"
+  }
+}
