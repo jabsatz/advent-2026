@@ -1,48 +1,6 @@
 import run from "aocrunner"
-import _ from "lodash"
 
 const parseInput = (rawInput: string) => rawInput.split("\n")
-
-const getPermuations = (input: string[]): string[] =>
-  input.length === 1
-    ? [input[0]]
-    : input.flatMap((letter, i, arr) =>
-        getPermuations(arr.filter((_, j) => j !== i)).map(
-          (perm) => letter + perm,
-        ),
-      )
-
-const checkPermutation = (perm: string, input: string) => {
-  for (let i = 0; i < input.length; i++) {
-    if (input[i] !== "?" && perm[i % perm.length] !== input[i]) return false
-  }
-  return true
-}
-
-const part1old = (rawInput: string) => {
-  const input = parseInput(rawInput)
-
-  return input.reduce((prev, curr) => {
-    const colors = curr
-      .split("")
-      .filter((char, i) => char !== "?" && curr.indexOf(char) === i)
-
-    if (colors.length === 1) return prev + 1
-
-    let permutations = getPermuations(colors)
-
-    console.log(permutations)
-
-    if (permutations.some((perm) => checkPermutation(perm, curr)))
-      return permutations[0].length
-
-    for (let i = colors.length; i < curr.length; i++) {}
-
-    console.error(`can\'t find permutation for ${curr}, colors: ${colors}`)
-
-    return prev + colors.length
-  }, 0)
-}
 
 const part1 = (rawInput: string) => {
   const input = parseInput(rawInput)
@@ -62,12 +20,7 @@ const part1 = (rawInput: string) => {
       permutationLength < line.length;
       permutationLength++
     ) {
-      let permutation = _.fill(
-        Array(permutationLength),
-        "?",
-        0,
-        permutationLength,
-      )
+      let permutation = Array(permutationLength).fill("?")
       let earlyContinue = false
 
       for (let position = 0; position < line.length; position++) {
