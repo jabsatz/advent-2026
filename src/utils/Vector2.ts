@@ -68,11 +68,17 @@ export class Vector2 {
 
   normalized = () => new Vector2([this.x / this.length, this.y / this.length])
 
+  opposite = () => new Vector2(-this.x, -this.y)
+
   rotated = (degrees: number) => {
     const radians = degreesToRadians(degrees)
     const cos = Math.cos(radians)
     const sin = Math.sin(radians)
     return new Vector2(this.x * cos - this.y * sin, this.x * sin + this.y * cos)
+  }
+
+  rotated90 = () => {
+    return new Vector2(-this.y, this.x)
   };
 
   [util.inspect.custom]() {
