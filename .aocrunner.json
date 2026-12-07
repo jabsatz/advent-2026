@@ -94,9 +94,9 @@
     {
       "part1": {
         "solved": true,
-        "result": "11331,11094",
+        "result": null,
         "attempts": [],
-        "time": 14.583275
+        "time": null
       },
       "part2": {
         "solved": false,
