@@ -6,8 +6,9 @@ import { Vector2 } from "./Vector2"
 export type Edge = {
   from: string
   to: string
-  weight: number
+  weight?: number
   direction?: Vector2
+  value?: any
 }
 
 export type Node = {
@@ -27,11 +28,18 @@ export class NodeGraph {
     this.nodes[key] = { key, value, edges: [] }
   }
 
-  addEdge(from: string, to: string, weight = 1) {
+  addEdge(from: string, to: string, value?: any) {
     if (!this.nodes[from]) {
       this.addNode(from)
     }
-    this.nodes[from].edges.push({ from: from, to: to, weight })
+    if (
+      this.nodes[from].edges.find(
+        (edge) => edge.from === from && edge.to === to,
+      )
+    ) {
+      return
+    }
+    this.nodes[from].edges.push({ from: from, to: to, value })
   }
 
   addEdgeBidirectional(from: string, to: string, weight = 1) {
@@ -46,16 +54,24 @@ export class NodeGraph {
       head: T
       visited: Record<string, boolean>
     }) => T[],
-    checkFn: (node: Node, head: T, visited: Record<string, boolean>) => boolean,
+    checkFn: (args: {
+      node: Node
+      head: T
+      visited: Record<string, boolean>
+    }) => boolean,
+    dedupeQueue = false,
   ) {
     let queue = initialQueue
     const visited: Record<string, boolean> = {}
     while (queue.length > 0) {
       const head = queue.shift() as T
       const node = this.nodes[head.key]
-      const result = checkFn(node, head, visited)
+      const result = checkFn({ node, head, visited })
       if (result) return
       queue = [...queue, ...pushFn({ node, head, visited })]
+      if (dedupeQueue) {
+        queue = queue.filter((entry, i, arr) => arr.indexOf(entry) === i)
+      }
       visited[node.key] = true
     }
   }
@@ -70,9 +86,7 @@ export class NodeGraph {
             `${chalk.whiteBright(node.key)}${
               _.isUndefined(node.value) ? "" : `: (${inspect(node.value)})`
             }, ${chalk.whiteBright("edges")}: [${node.edges
-              .map(
-                (edge) => `${chalk.blue(edge.to)} (${inspect(edge.direction)})`,
-              )
+              .map((edge) => `${chalk.blue(edge.to)} (${inspect(edge.value)})`)
               .join(", ")}]`,
         )
         .join("\n  ") +

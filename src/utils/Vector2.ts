@@ -31,7 +31,7 @@ export class Vector2 {
   static DIRECTIONS = [this.UP, this.RIGHT, this.DOWN, this.LEFT]
 
   get key() {
-    return `${this.x}, ${this.y}`
+    return `${this.x},${this.y}`
   }
 
   get length() {
