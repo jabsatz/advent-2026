@@ -20,14 +20,28 @@ const parseInput = (rawInput: string) =>
     }
   }, {} as Input)
 
-const growthFunction = (x: number) => (x ** 2 + x) / 2
+const growthFunctionGenerator = (initialLength: number) => (n: number) =>
+  (n ** 2 + n) / 2 + initialLength
 const invertedGrowthFunctionGenerator =
-  (initialLength: number) => (maxNumber: number) =>
-    Math.sqrt(1 / 4 + 2 * (maxNumber - initialLength)) - 1 / 2
+  (initialLength: number) => (n: number) =>
+    n < initialLength ? 0 : Math.sqrt(1 / 4 + 2 * (n - initialLength)) - 1 / 2
+const getLetterAt = (
+  x: number,
+  seed: string,
+  passwordKey: Record<number, string>,
+) => {
+  const iteration = Math.floor(invertedGrowthFunctionGenerator(seed.length)(x))
+  const initialIterationPosition = growthFunctionGenerator(seed.length)(
+    iteration,
+  )
+  const diff = x - initialIterationPosition
+  const calculatedPosition = iteration * 2 - diff
+  return passwordKey[calculatedPosition]
+}
 
-// max_number = (iteration_amount ** 2 + iteration_amount)/2 + initial_length
-// max_number = iteration_amount/2 ** 2 + iteration_amount/2 + initial_length
-// iteration_amount = Math.sqrt(1/4 - 2*initial_length) - 1/2
+// max_number = (iterationAmount ** 2 + iterationAmount)/2 + initialLength
+// 0 = iterationAmount/2 ** 2 + iterationAmount/2 + (initialLength - maxNumber)
+// iterationAmount = Math.sqrt(1/4 + 2*(maxNumber - initialLength)) - 1/2
 
 // y = (x ** 2 + x) / 2
 // 0 = 1/2 x **2 + 1/2 x - y
@@ -38,8 +52,8 @@ const extendPassword = (input: Input, iteration = 0) => {
     return input
   }
   console.log(
-    `${iteration + 1}-${2 * iteration + 1} -> ${input.seed.length + 1}-${
-      input.seed.length + 1 + iteration
+    `${iteration}-${2 * iteration} -> ${input.seed.length}-${
+      input.seed.length + iteration
     }`,
   )
   process.stdout.write(input.seed.substring(0, iteration))
@@ -80,30 +94,35 @@ const getPassword = (input: Input) => {
   const invertedGrowthFunction = invertedGrowthFunctionGenerator(
     input.seed.length,
   )
-  let rangesToCalculate = [
-    [
-      Math.floor(invertedGrowthFunction(input.start)),
-      Math.ceil(invertedGrowthFunction(input.start + input.length) * 2 - 1),
-    ],
-  ]
+  let rangesToCalculate = [[input.start - 1, input.start - 1 + input.length]]
   while (rangesToCalculate.length < 20) {
     const prevRange = rangesToCalculate[rangesToCalculate.length - 1]
     let newRange = [
-      Math.floor(invertedGrowthFunction(prevRange[0]) + 1),
-      Math.ceil(invertedGrowthFunction(prevRange[1] + prevRange[0]) * 2),
+      Math.floor(invertedGrowthFunction(prevRange[0])),
+      Math.ceil(invertedGrowthFunction(prevRange[0] + prevRange[1]) * 2),
     ]
-    // if (Number.isNaN(newRange[0])) {
-    //   break
-    // }
     rangesToCalculate.push(newRange)
-    if (newRange[0] <= 1 || Number.isNaN(newRange[0])) {
+    if (newRange[0] <= 1) {
       break
     }
   }
-  console.log(rangesToCalculate)
+  rangesToCalculate.reverse()
+  const passwordKey: Record<number, string> = input.seed
+    .split("")
+    .reduce((prev, curr, i) => {
+      return { ...prev, [i]: curr }
+    }, {})
+
+  rangesToCalculate.forEach(([from, to]) => {
+    for (let i = from; i < to; i++) {
+      if (!passwordKey[i]) {
+        passwordKey[i] = getLetterAt(i, input.seed, passwordKey)
+      }
+    }
+  })
   let password = ""
-  for (let i = input.start - 1; i < input.length; i++) {
-    input.seed.length
+  for (let i = input.start - 1; i < input.start + input.length - 1; i++) {
+    password += passwordKey[i]
   }
   return password
 }
@@ -112,13 +131,8 @@ const part1 = (rawInput: string) => {
   const input = parseInput(rawInput)
 
   const password = getPassword(input)
-  console.log(password)
-  const { seed: extendedPassword } = extendPassword(input)
 
-  return extendedPassword.substring(
-    input.start - 1,
-    input.start + input.length - 1,
-  )
+  return password
 }
 
 const part2 = (rawInput: string) => {

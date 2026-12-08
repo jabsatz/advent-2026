@@ -110,13 +110,13 @@
         "solved": true,
         "result": "mfbscpmknbskmfbs",
         "attempts": [],
-        "time": 0.786641
+        "time": 0.105557
       },
       "part2": {
-        "solved": false,
-        "result": "",
+        "solved": true,
+        "result": "kcpmmksbnkcpbfmb",
         "attempts": [],
-        "time": 0.137627
+        "time": 1886.328642
       }
     },
     {
