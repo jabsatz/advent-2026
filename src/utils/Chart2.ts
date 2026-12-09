@@ -48,7 +48,10 @@ export class Chart2 {
   }
 
   set = (pos: Vector2, value: string) => {
-    if (Object.values(this.chartKeys).length === 0) {
+    if (
+      this.chartKeys[pos.key] === undefined &&
+      Object.keys(this.chartKeys).length === 0
+    ) {
       this.startBoundaries = pos.clone()
     }
     if (this.endBoundaries.x < pos.x) {

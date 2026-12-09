@@ -1,5 +1,5 @@
 import run from "aocrunner"
-import { Chart2, Vector2 } from "../utils"
+import { Chart2, NodeGraph, Vector2 } from "../utils"
 
 type TileEntry = {
   key: string
@@ -16,24 +16,20 @@ const tileData: Record<string, TileEntry> = {
   J: { key: "J", timeToPrint: 13, connectsTo: [Vector2.UP, Vector2.LEFT] },
 }
 
+const tiles = Object.values(tileData)
+
 const fillInitialChart = (rawInput: string) => {
   const chart = parseInput(rawInput)
 
-  const NS_PER_SEC = 1e9
-  const MS_PER_NS = 1e-6
-  const time = process.hrtime()
   let printed = true
-  let loops = 0
-  let timeDiff = 0
   while (printed) {
     let calculatedPositions = 0
     printed = false
-    loops++
     chart.forEachPosition((coords) => {
       const tile = chart.get(coords)
       if (tile !== ".") return
       let forced: TileEntry | null = null
-      const possibleTiles = Object.values(tileData).filter((possibleTile) => {
+      const possibleTiles = tiles.filter((possibleTile) => {
         let fixed = 0
         const validDirections = possibleTile.connectsTo.filter(
           (directionToCheck) => {
@@ -69,12 +65,6 @@ const fillInitialChart = (rawInput: string) => {
         chart.set(coords, forced.key)
       }
     })
-    const diff = process.hrtime(time)
-    const printedTime = (diff[0] * NS_PER_SEC + diff[1]) * MS_PER_NS - timeDiff
-    console.log(
-      `loop ${loops} calculated ${calculatedPositions} tiles, loop time: ${printedTime}ms`,
-    )
-    timeDiff += printedTime
   }
   return chart
 }
@@ -89,6 +79,8 @@ const getTimeToPrint = (chart: Chart2) => {
     timeToPrint += result
   })
 
+  chart.log((coords) => chart.get(coords) === ".")
+
   return timeToPrint
 }
 
@@ -100,13 +92,93 @@ const part1 = (rawInput: string) => {
   return getTimeToPrint(chart)
 }
 
+type QueueEntry = {
+  key: string
+  prev: { key: string; tile: string }[]
+}
+
 const part2 = (rawInput: string) => {
   const chart = fillInitialChart(rawInput)
 
-  chart.forEachPosition((coords) => {
+  let path = [Vector2.ZERO.key, Vector2.RIGHT.key]
+
+  for (let i = 1; path.length < 10; i++) {
+    console.log(path, i)
+    const key = path[i]
+    const coords = new Vector2(key)
     const tile = chart.get(coords)
-    if (tile !== ".") return
-  })
+    const tileEntry = tileData[tile]
+    if (tile !== ".") {
+      const direction = tileEntry.connectsTo.find(
+        (direction) => !path.includes(coords.add(direction).key),
+      )
+      if (!direction) break
+      path.push(coords.add(direction).key)
+      continue
+    } else {
+      let queue: QueueEntry[] = [
+        {
+          key,
+          prev: [
+            { key: path[i - 1], tile: chart.get(new Vector2(path[i - 1])) },
+          ],
+        },
+      ]
+      while (queue.length > 0) {
+        const head = queue.shift() as QueueEntry
+        const coords = new Vector2(head.key)
+        if (chart.get(coords) !== ".") {
+          // TODO: need to follow the path and check if it repeats, fml
+          console.log(head)
+          head.prev.forEach(({ key, tile }) => {
+            chart.set(new Vector2(key), tile)
+            path.push(key)
+          })
+          break
+        }
+        const possibleTiles = tiles.filter((tileEntry) =>
+          tileEntry.connectsTo.some((direction) => {
+            const target = coords.add(direction)
+            if (
+              path.includes(target.key) ||
+              head.prev.some(({ key }) => key === target.key) ||
+              !chart.isInChart(target)
+            ) {
+              return false
+            }
+            const targetTile = chart.get(target)
+
+            return (
+              targetTile !== "#" &&
+              (targetTile === "." ||
+                tileData[targetTile].connectsTo.some(
+                  (direction) => target.add(direction).key === coords.key,
+                ))
+            )
+          }),
+        )
+        queue = [
+          ...queue,
+          ...possibleTiles.map((tileEntry) => {
+            const direction = tileEntry.connectsTo.find(
+              (direction) =>
+                direction.add(coords).key !==
+                head.prev[head.prev.length - 1].key,
+            )
+            if (!direction) {
+              throw new Error("what")
+            }
+            return {
+              key: coords.add(direction).key,
+              prev: [{ key: head.key, tile: tileEntry.key }, ...head.prev],
+            }
+          }),
+        ]
+      }
+    }
+  }
+
+  console.log(path)
 
   return getTimeToPrint(chart)
 }
