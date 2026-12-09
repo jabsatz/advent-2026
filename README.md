@@ -19,7 +19,7 @@
 [![Day](https://badgen.net/badge/06/%E2%98%85%E2%98%85/green)](src/day06)
 [![Day](https://badgen.net/badge/07/%E2%98%85%E2%98%86/yellow)](src/day07)
 [![Day](https://badgen.net/badge/08/%E2%98%85%E2%98%85/green)](src/day08)
-![Day](https://badgen.net/badge/09/%E2%98%86%E2%98%86/gray)
+[![Day](https://badgen.net/badge/09/%E2%98%85%E2%98%86/yellow)](src/day09)
 ![Day](https://badgen.net/badge/10/%E2%98%86%E2%98%86/gray)
 ![Day](https://badgen.net/badge/11/%E2%98%86%E2%98%86/gray)
 ![Day](https://badgen.net/badge/12/%E2%98%86%E2%98%86/gray)
@@ -118,16 +118,16 @@ Both parts: -
 
 ```
 Day 08
-Time part 1: 0.935ms
-Time part 2: 1913.521ms
-Both parts: 1914.457ms
+Time part 1: 0.106ms
+Time part 2: 1886.329ms
+Both parts: 1886.434ms
 ```
 
 ```
 Day 09
-Time part 1: -
+Time part 1: 30464.876ms
 Time part 2: -
-Both parts: -
+Both parts: 30464.876ms
 ```
 
 ```
@@ -243,8 +243,8 @@ Both parts: -
 ```
 
 ```
-Total stars: 15/50
-Total time: 6207.304ms
+Total stars: 16/50
+Total time: 36644.157ms
 ```
 
 <!--/RESULTS-->

@@ -64,7 +64,7 @@ export class Chart2 {
       this.startBoundaries = new Vector2([this.startBoundaries.x, pos.y])
     }
     this.chartKeys[pos.key] = value
-    if (value.length + 1 > this.tokenWidth) {
+    if (value.length > 1 && value.length + 1 > this.tokenWidth) {
       this.tokenWidth = value.length + 1
     }
   }
@@ -81,6 +81,15 @@ export class Chart2 {
     Vector2.DIRECTIONS.map((direction) => pos.add(direction)).filter((coords) =>
       this.isInChart(coords),
     )
+
+  findPosition(predicate: (coords: Vector2) => boolean) {
+    for (let y = this.startBoundaries.y; y <= this.endBoundaries.y; y++) {
+      for (let x = this.startBoundaries.x; x <= this.endBoundaries.x; x++) {
+        if (!predicate(new Vector2([x, y]))) return new Vector2(x, y)
+      }
+    }
+    return null
+  }
 
   everyPosition(predicate: (coords: Vector2) => boolean) {
     for (let y = this.startBoundaries.y; y <= this.endBoundaries.y; y++) {
